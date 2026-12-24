@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#174b38"><title>الجمعية الزراعية</title>
+<style>
+:root{--g:#174b38;--g2:#23664b;--bg:#f3f6f3;--line:#dce6df;--muted:#64756b;--red:#b42318}
+*{box-sizing:border-box}body{margin:0;font-family:Tahoma,Arial,sans-serif;background:var(--bg);color:#1d2b23}
+header{background:linear-gradient(135deg,var(--g),#28704e);color:white;padding:22px 16px 28px}
+.wrap{max-width:980px;margin:auto;padding:0 14px}h1{margin:0 0 7px;font-size:25px}header p{margin:0;color:#dcece2;font-size:14px}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin:-15px auto 16px;position:relative}
+button,.tab{border:0;border-radius:10px;padding:11px 14px;font-weight:bold;cursor:pointer;font-size:14px}
+.tab{background:white;color:var(--g);box-shadow:0 2px 8px #153d2514}.tab.active,.primary{background:var(--g);color:white}
+main{max-width:980px;margin:auto;padding:0 14px 30px}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0}
+.card,.panel{background:white;border:1px solid var(--line);border-radius:14px;padding:15px;box-shadow:0 2px 8px #153d2508}
+.stat strong{display:block;font-size:25px;color:var(--g);margin-bottom:4px}.stat span,.muted{color:var(--muted);font-size:13px}
+h2{font-size:19px;margin:0 0 14px;color:var(--g)}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+.field{flex:1;min-width:170px;margin-bottom:12px}.field label{display:block;font-size:13px;color:#405348;margin-bottom:6px}
+input,select{width:100%;padding:12px;border:1px solid #cbd8cf;border-radius:9px;background:white;font:inherit;font-size:14px}
+input:focus,select:focus{outline:2px solid #a9d4b8;border-color:var(--g2)}
+button.secondary{background:#eaf2ec;color:var(--g)}button.danger{background:#fff0ee;color:var(--red)}button.small{padding:8px 10px;font-size:12px}
+.actions{display:flex;gap:6px;flex-wrap:wrap}.member{border:1px solid var(--line);border-radius:12px;padding:13px;margin:9px 0;background:#fff}
+.membertop{display:flex;justify-content:space-between;gap:10px;align-items:center}.member h3{margin:0;font-size:16px}.meta{font-size:13px;color:var(--muted);margin:8px 0}
+.badge{border-radius:20px;padding:5px 9px;font-size:12px;background:#fff2d9;color:#865b00;white-space:nowrap}.badge.ok{background:#e4f5e9;color:#17623a}
+.hidden{display:none!important}.notice{padding:10px 12px;background:#edf6ef;border-radius:9px;color:var(--g);margin:10px 0;font-size:14px}
+.empty{text-align:center;padding:25px;color:var(--muted)}.checkline{display:flex;gap:8px;align-items:center;font-size:14px;margin:8px 0}.checkline input{width:auto}
+footer{text-align:center;color:#78867e;font-size:12px;padding:18px}
+@media(max-width:650px){.stats{grid-template-columns:repeat(2,1fr)}h1{font-size:22px}.membertop{align-items:flex-start}.row .field{min-width:100%}}
+@media print{header,nav,.no-print,footer{display:none!important}body{background:white}.card,.panel,.member{box-shadow:none;break-inside:avoid}main{max-width:none}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><h1>🌱 الجمعية الزراعية</h1><p>إدارة الأعضاء والكشوفات ومتابعة الاستلام</p></div></header>
+<nav class="wrap no-print">
+<button class="tab active" data-tab="admin">لوحة الإدارة</button>
+<button class="tab" data-tab="lookup">استعلام المزارع</button>
+<button class="tab" data-tab="settings">إعدادات ونسخ احتياطي</button>
+</nav>
+<main>
+<section id="admin">
+<div class="stats">
+<div class="card stat"><strong id="total">0</strong><span>إجمالي الأعضاء</span></div>
+<div class="card stat"><strong id="received">0</strong><span>تم الاستلام</span></div>
+<div class="card stat"><strong id="pending">0</strong><span>لم يستلموا</span></div>
+<div class="card stat"><strong id="sheets">0</strong><span>عدد الكشوفات</span></div>
+</div>
+<div class="panel no-print">
+<h2 id="formTitle">إضافة عضو جديد</h2>
+<form id="memberForm">
+<input type="hidden" id="editId">
+<div class="row">
+<div class="field"><label for="name">اسم المزارع *</label><input id="name" required placeholder="الاسم بالكامل"></div>
+<div class="field"><label for="number">رقم العضوية *</label><input id="number" required placeholder="مثال: 001"></div>
+<div class="field"><label for="sheet">رقم الكشف</label><input id="sheet" value="1" placeholder="1"></div>
+</div>
+<div id="customFields"></div>
+<div class="row">
+<div class="field"><label for="receivedInput">حالة الاستلام</label><select id="receivedInput"><option value="0">لم يستلم</option><option value="1">استلم</option></select></div>
+<div class="field"><label for="notes">ملاحظات</label><input id="notes" placeholder="اختياري"></div>
+</div>
+<div class="actions"><button class="primary" type="submit">حفظ البيانات</button><button class="secondary" type="button" id="cancelEdit">إلغاء</button></div>
+</form><div id="adminMsg" class="notice hidden"></div>
+</div>
+<div class="panel" style="margin-top:14px">
+<div class="row" style="justify-content:space-between"><h2 style="margin:0">كشوف الأعضاء</h2><button class="secondary no-print" onclick="window.print()">طباعة الكشف</button></div>
+<div class="row no-print" style="margin-top:14px">
+<div class="field"><label>بحث بالاسم أو الرقم أو الحيازة</label><input id="search" placeholder="اكتب للبحث..."></div>
+<div class="field"><label>تصفية حسب الكشف</label><select id="sheetFilter"><option value="">كل الكشوف</option></select></div>
+<div class="field"><label>حالة الاستلام</label><select id="statusFilter"><option value="">الكل</option><option value="1">استلم</option><option value="0">لم يستلم</option></select></div>
+</div>
+<div id="membersList"></div>
+</div>
+</section>
+<section id="lookup" class="hidden">
+<div class="panel">
+<h2>استعلام المزارع</h2><p class="muted">أدخل رقم العضوية أو الاسم للبحث عن البيانات المسجلة.</p>
+<div class="row"><div class="field"><label>الاسم أو رقم العضوية</label><input id="lookupQuery" placeholder="اكتب الاسم أو الرقم"></div><button class="primary" id="lookupBtn">استعلام</button></div>
+<div id="lookupResult"></div>
+</div>
+</section>
+<section id="settings" class="hidden">
+<div class="panel">
+<h2>إدارة البيانات والحقول</h2>
+<p class="muted">تقدر تضيف خانات مخصصة تظهر في نموذج الأعضاء ونتيجة الاستعلام.</p>
+<div class="row"><div class="field"><label>اسم الخانة الجديدة</label><input id="newField" placeholder="مثال: مساحة الأرض أو نوع المحصول"></div><button class="primary" id="addField">إضافة خانة</button></div>
+<div id="fieldsList"></div>
+<hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
+<h2>نسخ احتياطي</h2><p class="muted">صدّر نسخة من بياناتك إلى ملف JSON، أو استعد نسخة سابقة.</p>
+<div class="actions"><button class="primary" id="exportBtn">تنزيل نسخة احتياطية</button><label class="tab" for="importFile">استيراد نسخة احتياطية</label><input id="importFile" type="file" accept=".json,application/json" class="hidden"></div>
+<div id="settingsMsg" class="notice hidden"></div>
+</div>
+<div class="panel" style="margin-top:14px"><h2>تنبيه مهم</h2><p class="muted">هذه نسخة محلية تجريبية: تحفظ البيانات على نفس الجهاز والمتصفح فقط. لا يوجد حتى الآن حساب مدير حقيقي أو مزامنة بين أجهزة أو نشر على الإنترنت. لا تستخدمها لتخزين بيانات حقيقية حساسة قبل إعداد الاستضافة وتسجيل الدخول والحماية.</p></div>
+</section>
+</main>
+<footer>الجمعية الزراعية · نسخة تجريبية محلية</footer>
+<script>
+const KEY='agri_members_v1', FKEY='agri_fields_v1';
+let members=JSON.parse(localStorage.getItem(KEY)||'[]'), fields=JSON.parse(localStorage.getItem(FKEY)||'[]'), editing=null;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function persist(){localStorage.setItem(KEY,JSON.stringify(members));localStorage.setItem(FKEY,JSON.stringify(fields));render()}
+function msg(id,t){$(id).textContent=t;$(id).classList.remove('hidden')}
+function render(){
+ $('total').textContent=members.length;$('received').textContent=members.filter(x=>x.received).length;$('pending').textContent=members.filter(x=>!x.received).length;$('sheets').textContent=new Set(members.map(x=>x.sheet||'1')).size;
+ const sheets=[...new Set(members.map(x=>x.sheet||'1'))].sort((a,b)=>a.localeCompare(b,'ar',{numeric:true}));
+ const old=$('sheetFilter').value;$('sheetFilter').innerHTML='<option value="">كل الكشوف</option>'+sheets.map(s=>`<option>${esc(s)}</option>`).join('');$('sheetFilter').value=sheets.includes(old)?old:'';
+ $('customFields').innerHTML=fields.map((f,i)=>`<div class="field"><label>${esc(f)}</label><input data-custom="${i}" placeholder="${esc(f)}"></div>`).join('');
+ $('fieldsList').innerHTML=fields.length?fields.map((f,i)=>`<div class="member membertop"><b>${esc(f)}</b><button class="danger small" onclick="removeField(${i})">حذف الخانة</button></div>`).join(''):'<p class="muted">لم تتم إضافة خانات مخصصة بعد.</p>';
+ renderMembers();
+}
+function renderMembers(){
+ let q=$('search').value.trim().toLowerCase(), sf=$('sheetFilter').value, st=$('statusFilter').value;
+ let arr=members.filter(m=>(!q||[m.name,m.number,m.sheet,...Object.values(m.custom||{})].join(' ').toLowerCase().includes(q))&&(!sf||m.sheet===sf)&&(st===''||String(+m.received)===st));
+ $('membersList').innerHTML=arr.length?arr.map(m=>`<div class="member"><div class="membertop"><h3>${esc(m.name)}</h3><span class="badge ${m.received?'ok':''}">${m.received?'تم الاستلام':'لم يستلم'}</span></div><div class="meta">رقم العضوية: ${esc(m.number)} · الكشف: ${esc(m.sheet||'1')}</div>${fields.map(f=>m.custom?.[f]?`<div class="meta">${esc(f)}: ${esc(m.custom[f])}</div>`:'').join('')}${m.notes?`<div class="meta">ملاحظات: ${esc(m.notes)}</div>`:''}<div class="actions no-print"><button class="secondary small" onclick="toggleReceived('${m.id}')">${m.received?'إلغاء الاستلام':'تسجيل استلام'}</button><button class="secondary small" onclick="editMember('${m.id}')">تعديل</button><button class="danger small" onclick="deleteMember('${m.id}')">حذف</button></div></div>`).join(''):'<div class="empty">لا توجد بيانات مطابقة. ابدأ بإضافة أول عضو.</div>';
+}
+$('memberForm').addEventListener('submit',e=>{
+ e.preventDefault();let id=$('editId').value, number=$('number').value.trim();
+ if(members.some(m=>m.number===number&&m.id!==id)){msg('adminMsg','رقم العضوية مستخدم بالفعل.');return}
+ let custom={};fields.forEach((f,i)=>custom[f]=document.querySelector(`[data-custom="${i}"]`)?.value.trim()||'');
+ let obj={id:id||String(Date.now()),name:$('name').value.trim(),number,sheet:$('sheet').value.trim()||'1',received:$('receivedInput').value==='1',notes:$('notes').value.trim(),custom};
+ if(id)members=members.map(m=>m.id===id?obj:m);else members.push(obj);
+ $('memberForm').reset();$('editId').value='';$('sheet').value='1';$('formTitle').textContent='إضافة عضو جديد';msg('adminMsg',id?'تم تعديل بيانات العضو.':'تمت إضافة العضو بنجاح.');persist();
+});
+function editMember(id){let m=members.find(x=>x.id===id);if(!m)return;$('editId').value=id;$('name').value=m.name;$('number').value=m.number;$('sheet').value=m.sheet;$('receivedInput').value=m.received?'1':'0';$('notes').value=m.notes||'';fields.forEach((f,i)=>{let el=document.querySelector(`[data-custom="${i}"]`);if(el)el.value=m.custom?.[f]||''});$('formTitle').textContent='تعديل بيانات عضو';window.scrollTo({top:0,behavior:'smooth'})}
+function deleteMember(id){let m=members.find(x=>x.id===id);if(m&&confirm('هل أنت متأكد من حذف '+m.name+'؟')){members=members.filter(x=>x.id!==id);persist()}}
+function toggleReceived(id){members=members.map(m=>m.id===id?{...m,received:!m.received}:m);persist()}
+function removeField(i){let f=fields[i];if(confirm('حذف خانة '+f+' من النموذج؟')){fields.splice(i,1);members.forEach(m=>delete m.custom?.[f]);persist()}}
+$('cancelEdit').onclick=()=>{$('memberForm').reset();$('editId').value='';$('sheet').value='1';$('formTitle').textContent='إضافة عضو جديد'};
+['search','sheetFilter','statusFilter'].forEach(id=>$(id).addEventListener(id==='search'?'input':'change',renderMembers));
+$('addField').onclick=()=>{let f=$('newField').value.trim();if(!f)return;if(fields.includes(f)){msg('settingsMsg','هذه الخانة موجودة بالفعل.');return}fields.push(f);$('newField').value='';persist();msg('settingsMsg','تمت إضافة الخانة.');};
+$('lookupBtn').onclick=()=>{let q=$('lookupQuery').value.trim().toLowerCase();let found=members.filter(m=>q&&(m.number.toLowerCase()===q||m.name.toLowerCase().includes(q)));$('lookupResult').innerHTML=found.length?found.map(m=>`<div class="member"><div class="membertop"><h3>${esc(m.name)}</h3><span class="badge ${m.received?'ok':''}">${m.received?'تم الاستلام':'لم يستلم'}</span></div><div class="meta">رقم العضوية: ${esc(m.number)} · الكشف: ${esc(m.sheet)}</div>${fields.map(f=>m.custom?.[f]?`<div class="meta">${esc(f)}: ${esc(m.custom[f])}</div>`:'').join('')}</div>`).join(''):'<div class="empty">لم يتم العثور على بيانات مطابقة.</div>'};
+$('exportBtn').onclick=()=>{let blob=new Blob([JSON.stringify({members,fields},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='نسخة-الجمعية-الزراعية.json';a.click();URL.revokeObjectURL(a.href);msg('settingsMsg','تم تجهيز ملف النسخة الاحتياطية.');};
+$('importFile').onchange=async e=>{let file=e.target.files[0];if(!file)return;try{let d=JSON.parse(await file.text());if(!Array.isArray(d.members)||!Array.isArray(d.fields))throw Error();if(confirm('سيتم استبدال البيانات الحالية بالنسخة المختارة. متابعة؟')){members=d.members;fields=d.fields;persist();msg('settingsMsg','تم استيراد البيانات بنجاح.')}}catch{msg('settingsMsg','الملف غير صالح أو لا يحتوي على بيانات الجمعية.')}e.target.value=''};
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));['admin','lookup','settings'].forEach(id=>$(id).classList.toggle('hidden',id!==b.dataset.tab));});
+render();
+</script>
+</body></html>
